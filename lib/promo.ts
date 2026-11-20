@@ -124,6 +124,57 @@ export const BF_COPY = {
   ctaHref: "/black-friday",
 };
 
+// ── December 2026 offer (/december) ──────────────────────────────────
+// Chuck, Nov 20, 2026: 50% off the first month for new students and former
+// students gone 90 days or more who enroll Tuesday, December 15 through
+// Thursday, December 31, 2026 (ET). Starts the moment Black Friday ends
+// (BLACK_FRIDAY_END, Dec 14 11:59:59 PM ET), so the two never overlap.
+// The free first class stays the main sign-up path. Can't be combined with
+// the Black Friday offer.
+//
+// DEC_50_START / DEC_50_END are the single switch for the December window:
+// /december, banners, promo cards, /kids-trial wording, and the /lp ad pages
+// all read them through getActivePromo / isInDec50Window.
+export const DEC_50_START = "2026-12-15T00:00:00-05:00";
+export const DEC_50_END = "2026-12-31T23:59:59-05:00";
+// Gift certificate push (Dec 7-20). /december only opens Dec 15, so the gift
+// section shows there Dec 15-20 (inside both windows) and is hidden after.
+export const GIFT_PUSH_START = "2026-12-07T00:00:00-05:00";
+export const GIFT_PUSH_END = "2026-12-20T23:59:59-05:00";
+
+/** e.g. "Tue Dec 15, 2026" */
+export const DEC_50_START_DISPLAY = formatEt(DEC_50_START, "short", "short");
+/** e.g. "Thu Dec 31, 2026" */
+export const DEC_50_END_DISPLAY = formatEt(DEC_50_END, "short", "short");
+/** e.g. "Dec 15–Dec 31" */
+export const DEC_50_WINDOW_SHORT = `${monthDay(DEC_50_START)}–${monthDay(DEC_50_END)}`;
+/** e.g. "Dec 20" */
+export const GIFT_PUSH_END_SHORT = monthDay(GIFT_PUSH_END);
+
+export const DEC_50_COPY = {
+  label: `December Offer · ${DEC_50_WINDOW_SHORT}`,
+  headline: "December at Prospect Martial Arts: 50% Off Your First Month",
+  headlineEmphasis: "50% Off",
+  text: `Enroll in Tang Soo Do ${DEC_50_WINDOW_SHORT}, and your first month is 50% off. For new students and former students gone 90 days or more. Start with a free first class.`,
+  heroText: `Enroll in Tang Soo Do between ${monthDay(DEC_50_START)} and ${monthDay(DEC_50_END)}, and your first month is 50% off. Start with a free first class for your child, your family, or yourself.`,
+  eligibility: "New students, and former students gone 90 days or more",
+  noCombine: "Can\u2019t be combined with the Black Friday offer",
+  step3: `Enroll by ${monthDay(DEC_50_END)}, and your first month is 50% off.`,
+  endedHeadline: "Try Tang Soo Do Free",
+  endedText: "Our December offer has ended, but your first class is always free. Come try a class with us.",
+  beforeText: `Starting ${DEC_50_START_DISPLAY}: enroll in Tang Soo Do by ${monthDay(DEC_50_END)}, and your first month is 50% off. Book a free first class now.`,
+  ctaLabel: "See the December Offer",
+  ctaHref: "/december",
+};
+
+// Offer terms shown on /december ("How the December offer works").
+export const DEC_50_TERMS: string[] = [
+  "For new students, and former students who have been away from training for 90 days or more.",
+  `Enroll between ${monthDay(DEC_50_START)} and ${monthDay(DEC_50_END)}, 2026, and your first month is 50% off.`,
+  "Start with a free first class. Nothing to pay to book.",
+  "This December offer can\u2019t be combined with the Black Friday offer.",
+];
+
 const NOV_BOGO_BASE = {
   headline: "November at Prospect Martial Arts: Buy One Month, Get One Free!",
   headlineEmphasis: "Get One Free",
@@ -159,6 +210,16 @@ export const UPCOMING_PROMOS: Promo[] = [
     start: NOV_BOGO_START,
     end: NOV_BOGO_END,
   },
+  // December 50% off, Dec 15-31. Listed after Black Friday; the windows do
+  // not overlap (Black Friday ends Dec 14 11:59:59 PM ET), so December takes
+  // over banners, promo cards, /kids-trial wording, and /lp at Dec 15 12:00 AM ET.
+  {
+    id: "dec-2026-50-off",
+    active: true,
+    ...DEC_50_COPY,
+    start: DEC_50_START,
+    end: DEC_50_END,
+  },
 ];
 
 export function getActivePromo(now: Date = new Date()): Promo | null {
@@ -186,6 +247,7 @@ export function isNovBogoLive(now: Date = new Date()): boolean {
 export const PROMO_PREVIEWS: Record<string, string> = {
   nov: "nov-2026-bogo",
   bf: "black-friday-2026",
+  dec: "dec-2026-50-off",
 };
 
 export function getPreviewPromo(key: string | null | undefined): Promo | null {
@@ -219,3 +281,26 @@ export const NOV_BOGO_TERMS: string[] = [
   "Family discounts stack with this offer.",
   "The Adult Founders rate is included.",
 ];
+
+/** True from DEC_50_START through DEC_50_END (pure date check; ignores which promo wins banners). */
+export function isInDec50Window(now: Date = new Date()): boolean {
+  const t = now.getTime();
+  return t >= new Date(DEC_50_START).getTime() && t <= new Date(DEC_50_END).getTime();
+}
+
+/** True from GIFT_PUSH_START through GIFT_PUSH_END (gift certificate emphasis on /december). */
+export function isInGiftPushWindow(now: Date = new Date()): boolean {
+  const t = now.getTime();
+  return t >= new Date(GIFT_PUSH_START).getTime() && t <= new Date(GIFT_PUSH_END).getTime();
+}
+
+/** /december visible for this request: Dec 1-31 window, or ?promoPreview=dec. */
+export function showDec50(previewParam: string | string[] | undefined, now: Date = new Date()): boolean {
+  const p = Array.isArray(previewParam) ? previewParam[0] : previewParam;
+  return isInDec50Window(now) || getPreviewPromo(p)?.id === "dec-2026-50-off";
+}
+
+/** True while the December offer is the live banner promo (DEC_50_START through DEC_50_END). */
+export function isDec50Live(now: Date = new Date()): boolean {
+  return getActivePromo(now)?.id === "dec-2026-50-off";
+}

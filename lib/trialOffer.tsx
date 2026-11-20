@@ -6,8 +6,9 @@ import { getActivePromo, getPreviewPromo } from "@/lib/promo";
 //   oct-50         = October $50 first month (CURRENT_PROMO window in lib/promo.ts)
 //   nov-bogo       = November Buy One Month, Get One Free (NOV_BOGO_START through NOV_BOGO_END)
 //   black-friday   = $50 per student to train through Dec 31 (BLACK_FRIDAY_START through BLACK_FRIDAY_END)
+//   dec-50         = December 50% off the first month (DEC_50_START through DEC_50_END)
 //   none           = plain free-trial wording (no promo active)
-export type TrialOfferKey = "oct-50" | "nov-bogo" | "black-friday" | "none";
+export type TrialOfferKey = "oct-50" | "nov-bogo" | "black-friday" | "dec-50" | "none";
 export type TrialOfferSlot = "badge" | "hero" | "step3" | "form";
 
 function keyForPromoId(id: string | undefined): TrialOfferKey {
@@ -15,6 +16,7 @@ function keyForPromoId(id: string | undefined): TrialOfferKey {
   if (id.startsWith("oct-2026")) return "oct-50";
   if (id.startsWith("black-friday")) return "black-friday";
   if (id.startsWith("nov-2026-bogo")) return "nov-bogo";
+  if (id.startsWith("dec-2026-50")) return "dec-50";
   return "none";
 }
 
@@ -46,6 +48,12 @@ export const TRIAL_META: Record<TrialOfferKey, { description: string; ogDescript
       "Book a free Tang Soo Do trial class in Prospect, CT. $50 per student to train through December 31, uniform included. A family of four pays only $200. Offer ends December 14.",
     ogDescription:
       "Free trial class, then $50 per student to train through December 31, uniform included. A family of four pays only $200. Prospect, CT. Offer ends December 14.",
+  },
+  "dec-50": {
+    description:
+      "Book a free Tang Soo Do trial class in Prospect, CT. Enroll December 15 to 31 and your first month is 50% off. For new students and former students gone 90 days or more.",
+    ogDescription:
+      "Free trial class, then 50% off your first month when you enroll December 15 to 31. Prospect, CT.",
   },
   none: {
     description:
@@ -118,6 +126,24 @@ export const TRIAL_COPY: Record<TrialOfferKey, Record<TrialOfferSlot, ReactNode>
       </>
     ),
     form: <>Free trial first · $50 per student to train through Dec 31, uniform included ·</>,
+  },
+  "dec-50": {
+    badge: <>December Offer · Preschool &amp; Kids</>,
+    hero: (
+      <>
+        Book the free class today. Enroll by December 31, and your{" "}
+        <span className="text-yellow-300">first month is 50% off</span>
+        <span className="font-normal text-blue-100">. Nothing to pay to book.</span>
+      </>
+    ),
+    step3: (
+      <>
+        <strong className="text-pma-navy">Love it? Your first month is 50% off.</strong>{" "}
+        Enroll December 15 to 31. For new students and former students gone 90
+        days or more. Can&apos;t be combined with the Black Friday offer.
+      </>
+    ),
+    form: <>Free trial first · 50% off your first month when you enroll Dec 15–31 ·</>,
   },
   none: {
     badge: <>Free Trial · Preschool &amp; Kids</>,

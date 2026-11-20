@@ -14,6 +14,7 @@ export default function Footer() {
   const stickyHidden =
     pathname === "/" ||
     pathname?.startsWith("/black-friday") ||
+    pathname?.startsWith("/december") ||
     pathname?.startsWith("/lp");
   return (
     <footer className="bg-pma-navy text-white mt-auto">

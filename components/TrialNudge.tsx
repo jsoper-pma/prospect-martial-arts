@@ -66,7 +66,7 @@ export default function TrialNudge() {
   const armedRef = useRef(false);
 
   useEffect(() => {
-    if (pathname?.startsWith("/demo") || pathname?.startsWith("/black-friday") || pathname?.startsWith("/lp")) return;
+    if (pathname?.startsWith("/demo") || pathname?.startsWith("/black-friday") || pathname?.startsWith("/december") || pathname?.startsWith("/lp")) return;
     if (armedRef.current) return;
     if (hasRecentDismiss() || hasTrialIntent()) return;
 

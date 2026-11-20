@@ -7,7 +7,7 @@ import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/site";
 
 // Fixed bottom bar on mobile only. Two actions: book a trial (#trial)
 // and click-to-call. Hidden on the home page so it does not sit on the
-// promo card, and on /black-friday and /lp/* so it does not cover promo
+// promo card, and on /black-friday, /december, and /lp/* so it does not cover promo
 // photos (those pages already have Start now, free-class, and call CTAs).
 // Desktop is unaffected (this bar is md:hidden). TrialNudge stays as-is
 // because it is desktop-only.
@@ -16,6 +16,7 @@ export default function StickyMobileCTA() {
   if (
     pathname === "/" ||
     pathname?.startsWith("/black-friday") ||
+    pathname?.startsWith("/december") ||
     pathname?.startsWith("/lp")
   )
     return null;

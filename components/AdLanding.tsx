@@ -8,10 +8,20 @@ import ClassPhotos from "@/components/ClassPhotos";
 import {
   BF_COPY,
   BF_META,
+  DEC_50_COPY,
   NOV_BOGO_START,
+  isDec50Live,
+  getPreviewPromo,
   showBf,
   showNovBogo,
 } from "@/lib/promo";
+
+/** December 50% off on the ad pages: live window (Dec 15-31), or ?promoPreview=dec. */
+function showDecLp(preview: string | string[] | undefined): boolean {
+  const p = Array.isArray(preview) ? preview[0] : preview;
+  if (p) return getPreviewPromo(p)?.id === "dec-2026-50-off";
+  return isDec50Live();
+}
 import { ADDRESS, PHONE_DISPLAY, PHONE_HREF } from "@/lib/site";
 
 // Paid-ad landing page body for /lp/meta and /lp/google. Always noindex; not in nav/sitemap.
@@ -29,6 +39,14 @@ export function getAdLandingMetadata(
   // revalidation can switch the title when the sale starts.
   if (showBf(preview)) {
     return { title: BF_META.title, description: BF_META.description, robots };
+  }
+  if (showDecLp(preview)) {
+    return {
+      title: "December Offer: 50% Off Your First Month",
+      description:
+        "Book a free Tang Soo Do trial class in Prospect, CT. Enroll December 15 to 31 and your first month is 50% off. New students and former students gone 90 days or more.",
+      robots,
+    };
   }
   if (showNovBogo(preview)) {
     return {
@@ -53,9 +71,10 @@ export default function AdLanding({
   preview: string | string[] | undefined;
 }) {
   const bf = showBf(preview);
-  const bogo = !bf && showNovBogo(preview);
-  if (!bogo && !bf && Date.now() < new Date(NOV_BOGO_START).getTime()) notFound();
-  const campaign = bf ? "black-friday" : "nov-bogo";
+  const dec = !bf && showDecLp(preview);
+  const bogo = !bf && !dec && showNovBogo(preview);
+  if (!bogo && !bf && !dec && Date.now() < new Date(NOV_BOGO_START).getTime()) notFound();
+  const campaign = bf ? "black-friday" : dec ? "dec-50" : "nov-bogo";
   const utm = { utm_source: source, utm_medium: "paid", utm_campaign: campaign };
   const bfHref = `${BF_COPY.ctaHref}?utm_source=${source}&utm_medium=paid&utm_campaign=black-friday${
     bf && preview ? "&promoPreview=bf" : ""
@@ -67,7 +86,7 @@ export default function AdLanding({
       <section className="py-16 px-4 text-center text-white bg-pma-navy">
         <div className="max-w-3xl mx-auto">
           <span className="inline-block text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-widest bg-pma-red">
-            {bf ? BF_COPY.label : bogo ? "November Offer" : "Free Trial Class"}
+            {bf ? BF_COPY.label : bogo ? "November Offer" : dec ? DEC_50_COPY.label : "Free Trial Class"}
           </span>
           <h1 className="text-4xl md:text-5xl font-extrabold mb-4">
             {bf ? (
@@ -78,6 +97,10 @@ export default function AdLanding({
               <>
                 Buy One Month, <span style={{ color: "#E22D33" }}>Get One Free</span>
               </>
+            ) : dec ? (
+              <>
+                <span style={{ color: "#E22D33" }}>50% Off</span> Your First Month
+              </>
             ) : (
               <>Try Tang Soo Do Free</>
             )}
@@ -87,7 +110,9 @@ export default function AdLanding({
               ? BF_COPY.text
               : bogo
                 ? "Book a free Tang Soo Do trial class in Prospect, CT. Sign up in November, and the following month is free."
-                : "Book a free Tang Soo Do trial class in Prospect, CT. Nothing to pay to book."}
+                : dec
+                  ? `Book a free Tang Soo Do trial class in Prospect, CT. ${DEC_50_COPY.text.replace(" Start with a free first class.", "")} ${DEC_50_COPY.noCombine}.`
+                  : "Book a free Tang Soo Do trial class in Prospect, CT. Nothing to pay to book."}
           </p>
           <a
             href={bf ? bfHref : "#trial"}
