@@ -29,11 +29,10 @@ export type SaturdayDateEntry = {
 
 /**
  * Rolling window: exactly the next 4 Saturdays (refresh weekly).
- * Rolled 2026-12-07: Dec 12 Open; Dec 19 Open; Dec 26 No classes; Jan 2, 2027 No classes
- * (holiday closure, Jason confirmed Nov 25: closed Thu Dec 24, 2026 through Sat Jan 2, 2027).
+ * Rolled 2026-12-14: Dec 19 Open; Dec 26 No classes; Jan 2, 2027 No classes; Jan 9, 2027 Open
+ * (holiday closure, Jason confirmed Nov 25: closed Thu Dec 24, 2026 through Sat Jan 2, 2027; classes resume Mon Jan 4).
  */
 export const saturdayUpcoming: SaturdayDateEntry[] = [
-  { date: "2026-12-12", label: "December 12, 2026", status: "Open" },
   { date: "2026-12-19", label: "December 19, 2026", status: "Open" },
   {
     date: "2026-12-26",
@@ -47,6 +46,7 @@ export const saturdayUpcoming: SaturdayDateEntry[] = [
     status: "No classes",
     reason: "Holiday closure",
   },
+  { date: "2027-01-09", label: "January 9, 2027", status: "Open" },
 ];
 
 /** @deprecated Use saturdayUpcoming — kept as alias for older imports. */
